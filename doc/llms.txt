@@ -1,0 +1,10 @@
+# coop_cache v2.1.0 - Table of Contents
+
+> CoopCache (cooperative cache) is a specialized cache for Erlang/Elixir applications.
+
+## Modules
+
+- [CoopCache](CoopCache.md)
+- [CoopCache.Server](CoopCache.Server.md)
+- [CoopCache.Supervisor](CoopCache.Supervisor.md)
+

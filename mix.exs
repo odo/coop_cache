@@ -36,7 +36,8 @@ defmodule CoopCache.Mixfile do
   defp deps() do
     [
       {:flock, [git: "https://github.com/odo/flock.git", only: :test]},
-      {:wormhole, [git: "https://github.com/renderedtext/wormhole.git", branch: "master"]}
+      {:wormhole, "~> 2.3"},
+      {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
     ]
   end
 
