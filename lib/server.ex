@@ -16,7 +16,7 @@ defmodule CoopCache.Server do
   end
 
   def init([name, %{memory_limit: memory_limit, cache_duration: cache_duration }]) when is_atom(name) and is_integer(memory_limit) do
-    nodes = Application.get_env(:coop_cache, :nodes) -- [node()]
+    nodes = (Application.get_env(:coop_cache, :nodes) || []) -- [node()]
     Enum.each(nodes, &:net_adm.ping/1)
     data     = :ets.new(name, [:named_table, :set, {:read_concurrency, true}])
     activity = :ets.new(:activity, [:set])
