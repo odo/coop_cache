@@ -105,8 +105,26 @@ defmodule CoopCache.ServerTest do
     Enum.each(Enum.to_list(1..10), fn(_) -> assert true == wait_for({:value, {:ok, :test_value}}) end )
   end
 
-  test "memory_limit" do
+  test "zero memory_limit" do
     {:ok, _} = CoopCache.Server.start_link(:test_cache, %{ memory_limit: 0, cache_duration: 1000_000})
+    spawn(__MODULE__, :insert_and_reply, [self(), {:key1, :test_value1}] )
+    assert true  == wait_for({:processed, :test_value1})
+    assert true == wait_for({:value, {:ok, :test_value1}})
+    spawn(__MODULE__, :insert_and_reply, [self(), {:key2, :test_value2}] )
+    assert false == wait_for({:processed, :test_value1}, 1)
+    assert true  == wait_for({:processed, :test_value2})
+    assert true  == wait_for({:value, {:ok, :test_value2}})
+    assert false == wait_for({:processed, :test_value2}, 1)
+    # state should be clean
+    # with nothing cached
+    state = GenServer.call(:test_cache, :state)
+    assert [] == state.data
+    assert [] == state.locks
+    assert [] == state.subs
+  end
+
+  test "memory_limit" do
+    {:ok, _} = CoopCache.Server.start_link(:test_cache, %{ memory_limit: 1, cache_duration: 1000_000})
     spawn(__MODULE__, :insert_and_reply, [self(), {:key1, :test_value1}] )
     assert true  == wait_for({:processed, :test_value1})
     assert true == wait_for({:value, {:ok, :test_value1}})

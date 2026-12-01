@@ -4,7 +4,7 @@ defmodule CoopCache.Mixfile do
   def project do
     [
       app: :coop_cache,
-      version: "2.1.1",
+      version: "2.2.0",
       elixir: "~> 1.5",
       description: description(),
       package: package(),

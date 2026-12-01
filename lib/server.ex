@@ -15,7 +15,7 @@ defmodule CoopCache.Server do
     :ets.tab2list(name)
   end
 
-  def init([name, %{memory_limit: memory_limit, cache_duration: cache_duration }]) when is_atom(name) and is_integer(memory_limit) do
+  def init([name, %{memory_limit: memory_limit, cache_duration: cache_duration}]) when is_atom(name) and is_integer(memory_limit) do
     nodes = (Application.get_env(:coop_cache, :nodes) || []) -- [node()]
     Enum.each(nodes, &:net_adm.ping/1)
     data     = :ets.new(name, [:named_table, :set, {:read_concurrency, true}])
@@ -34,8 +34,12 @@ defmodule CoopCache.Server do
     {:ok, state}
   end
 
+  def handle_call({:write_or_wait, _, _}, _, %{memory_limit: 0} = state) do
+    {:reply, {:error, :cache_full}, state}
+  end
+
   def handle_call({:write_or_wait, key, fun}, from,
-    state = %{ name: name, data: data, locks: locks, subs: subs, activity: activity, nodes: nodes, full: full }) do
+    state = %{name: name, data: data, locks: locks, subs: subs, activity: activity, nodes: nodes, full: full }) do
     :ets.insert(activity, {key, now()})
     case :ets.lookup(locks, key) do
       [{key, _}] ->

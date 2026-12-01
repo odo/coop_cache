@@ -93,7 +93,7 @@ iex(4)> cached(:example, :my_key) do
 
 # Distribution
 
-distribution can be enabled by adding nodes to the config:
+Distribution can be enabled by adding nodes to the config:
 
 ```elixir
 config :coop_cache,
@@ -103,6 +103,10 @@ config :coop_cache,
 
 When starting, coop_cache tries to connect the other nodes and then assumes that it runs the same sets of caches. At startup it copies over the current state of a random node on the cluster. Locks and writes are then distributed and coop_cache tries to do the computation for each key only once cluster-wide although this is not guaranteed.
 
-# Tests
+# Using in a testing scenario
+
+If you want to disable caching for testing purposes, set `memory_limit` to 0.
+
+# Running tests
 
 `make test`
